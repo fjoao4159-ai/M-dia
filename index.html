@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vision Indoor Pro</title>
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:Arial, sans-serif;
+}
+
+body{
+  background:#ececec;
+  color:#111827;
+}
+
+.header{
+  background:#0f172a;
+  color:white;
+  padding:18px;
+  text-align:center;
+  font-size:24px;
+  font-weight:bold;
+}
+
+.container{
+  max-width:420px;
+  margin:auto;
+  padding:20px;
+}
+
+.logo{
+  text-align:center;
+  margin-top:20px;
+}
+
+.logo h1{
+  color:#2563eb;
+  font-size:42px;
+}
+
+.logo p{
+  margin-top:10px;
+  color:#374151;
+  line-height:28px;
+}
+
+.menu{
+  margin-top:30px;
+  display:flex;
+  flex-direction:column;
+  gap:18px;
+}
+
+.btn{
+  width:100%;
+  border:none;
+  background:white;
+  border:3px solid #111827;
+  padding:22px;
+  border-radius:50px;
+  font-size:28px;
+  font-weight:bold;
+  cursor:pointer;
+  transition:0.3s;
+}
+
+.btn:hover{
+  background:#2563eb;
+  color:white;
+}
+
+.active{
+  background:#2563eb;
+  color:white;
+}
+
+.card{
+  margin-top:30px;
+  background:#0f172a;
+  color:white;
+  padding:25px;
+  border-radius:22px;
+}
+
+.card h2{
+  margin-bottom:15px;
+}
+
+.input{
+  width:100%;
+  padding:16px;
+  border:none;
+  border-radius:14px;
+  margin-top:15px;
+}
+
+.small-btn{
+  margin-top:18px;
+  background:#2563eb;
+  color:white;
+  border:none;
+  padding:14px 22px;
+  border-radius:14px;
+  cursor:pointer;
+  font-weight:bold;
+}
+
+.playlist-item{
+  background:#1e293b;
+  padding:15px;
+  border-radius:14px;
+  margin-top:15px;
+}
+
+.code-box{
+  background:#2563eb;
+  padding:20px;
+  border-radius:18px;
+  text-align:center;
+  font-size:38px;
+  font-weight:bold;
+  letter-spacing:5px;
+  margin-top:20px;
+}
+
+.status{
+  margin-top:20px;
+  color:#cbd5e1;
+  line-height:30px;
+}
+
+.toast{
+  position:fixed;
+  bottom:20px;
+  left:50%;
+  transform:translateX(-50%);
+  background:#2563eb;
+  color:white;
+  padding:14px 20px;
+  border-radius:12px;
+  z-index:9999;
+  font-weight:bold;
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  Vision Indoor Pro
+</div>
+
+<div class="container">
+
+  <div class="logo">
+    <h1>VISION</h1>
+    <p>
+      Sistema híbrido profissional<br>
+      Controle pelo celular + Android TV
+    </p>
+  </div>
+
+  <div class="menu">
+    <button class="btn" onclick="openTotem()">TOTEM</button>
+    <button class="btn" onclick="openCode()">CÓDIGO</button>
+    <button class="btn" onclick="startSystem()">INICIAR</button>
+    <button class="btn" onclick="openConfig()">CONFIGURAÇÕES</button>
+  </div>
+
+  <div id="content"></div>
+
+</div>
+
+<script>
+
+const content = document.getElementById('content');
+
+const playlists = [
+  {
+    nome:'Promoção Loja',
+    arquivos:['promo.mp4','banner.jpg']
+  },
+  {
+    nome:'Restaurante TV',
+    arquivos:['menu.jpg','oferta.mp4']
+  }
+];
+
+function toast(msg){
+  const div = document.createElement('div');
+  div.className='toast';
+  div.innerText=msg;
+  document.body.appendChild(div);
+
+  setTimeout(()=>{
+    div.remove();
+  },2000);
+}
+
+function generateCode(){
+  const chars='ABCDEFGH123456789';
+  let code='';
+
+  for(let i=0;i<4;i++){
+    code += chars[Math.floor(Math.random()*chars.length)];
+  }
+
+  localStorage.setItem('tvCode',code);
+
+  document.getElementById('tvCode').innerText=code;
+
+  toast('Novo código gerado');
+}
+
+function openTotem(){
+  content.innerHTML=`
+
+    <div class="card">
+      <h2>Android TV Player</h2>
+
+      <div class="code-box">
+        <span id="tvCode">A7K9</span>
+      </div>
+
+      <div class="status">
+        📺 TV aguardando conexão<br>
+        ☁️ Cloud online<br>
+        📡 Player sincronizado
+      </div>
+
+      <button class="small-btn" onclick="generateCode()">
+        Gerar Código
+      </button>
+    </div>
+
+  `;
+}
+
+function openCode(){
+  content.innerHTML=`
+
+    <div class="card">
+      <h2>Conectar Android TV</h2>
+
+      <input class="input" id="deviceCode"
+      placeholder="Digite o código da TV">
+
+      <button class="small-btn" onclick="confirmCode()">
+        Confirmar Código
+      </button>
+
+      <div class="status">
+        ✔ Pareamento híbrido<br>
+        ✔ Celular conectado<br>
+        ✔ Comunicação em tempo real
+      </div>
+    </div>
+
+  `;
+}
+
+function confirmCode(){
+  const input=document.getElementById('deviceCode').value;
+  const code=localStorage.getItem('tvCode') || 'A7K9';
+
+  if(input===code){
+    toast('Android TV conectada');
+  }else{
+    toast('Código inválido');
+  }
+}
+
+function startSystem(){
+
+  content.innerHTML=`
+
+    <div class="card">
+      <h2>Sistema Iniciado</h2>
+
+      <div class="status">
+        ✔ Android TV online<br>
+        ✔ Playlist sincronizada<br>
+        ✔ Reprodução automática ativa<br>
+        ✔ Cloud conectada<br>
+        ✔ Sistema operacional
+      </div>
+
+      <button class="small-btn" onclick="toast('Playlist enviada para TVs')">
+        Enviar Playlist
+      </button>
+    </div>
+
+  `;
+
+  toast('Sistema iniciado');
+}
+
+function openConfig(){
+
+  content.innerHTML=`
+
+    <div class="card">
+      <h2>Painel Administrativo</h2>
+
+      <button class="small-btn" onclick="showPlaylists()">
+        Playlist
+      </button>
+
+      <button class="small-btn" onclick="createPlaylist()">
+        Criar Lista
+      </button>
+
+      <button class="small-btn" onclick="openUpload()">
+        Upload
+      </button>
+
+      <button class="small-btn" onclick="syncCloud()">
+        Sincronizar
+      </button>
+
+      <div id="adminContent"></div>
+
+    </div>
+
+  `;
+}
+
+function showPlaylists(){
+
+  const admin=document.getElementById('adminContent');
+
+  admin.innerHTML='';
+
+  playlists.forEach((p,index)=>{
+
+    admin.innerHTML += `
+
+      <div class="playlist-item">
+        <h3>${p.nome}</h3>
+
+        <div class="status">
+          ${p.arquivos.join('<br>')}
+        </div>
+
+        <button class="small-btn"
+        onclick="sendPlaylist(${index})">
+          Enviar para TVs
+        </button>
+      </div>
+
+    `;
+
+  });
+
+}
+
+function createPlaylist(){
+
+  const admin=document.getElementById('adminContent');
+
+  admin.innerHTML=`
+
+    <input class="input" id="playlistName"
+    placeholder="Nome da playlist">
+
+    <button class="small-btn"
+    onclick="savePlaylist()">
+      Salvar Playlist
+    </button>
+
+  `;
+
+}
+
+function savePlaylist(){
+
+  const name=document.getElementById('playlistName').value;
+
+  if(name===''){
+    toast('Digite um nome');
+    return;
+  }
+
+  playlists.push({
+    nome:name,
+    arquivos:['novo-video.mp4']
+  });
+
+  toast('Playlist criada');
+
+  showPlaylists();
+}
+
+function openUpload(){
+
+  const admin=document.getElementById('adminContent');
+
+  admin.innerHTML=`
+
+    <div class="playlist-item">
+      <h3>Upload Cloud</h3>
+
+      <input type="file" multiple
+      style="margin-top:20px;color:white;">
+
+      <button class="small-btn"
+      onclick="toast('Arquivos enviados')">
+        Enviar Arquivos
+      </button>
+    </div>
+
+  `;
+
+}
+
+function sendPlaylist(index){
+  toast('Playlist enviada para Android TV');
+}
+
+function syncCloud(){
+  toast('Sincronização iniciada');
+}
+
+window.addEventListener('online',()=>{
+  toast('Servidor conectado');
+});
+
+window.addEventListener('offline',()=>{
+  toast('Sem internet');
+});
+
+openTotem();
+
+</script>
+
+</body>
+</html>
